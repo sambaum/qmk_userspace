@@ -39,6 +39,16 @@ fi
 
 export QMK_USERSPACE="$SCRIPT_DIR"
 
+# Apply local patches to the firmware clone. Skipped if already applied.
+# Remove a patch here once it's merged upstream and the QMK_VERSION is bumped past it.
+for patch in "$SCRIPT_DIR/patches/"*.patch; do
+    [ -f "$patch" ] || continue
+    if ! git -C "$QMK_FIRMWARE_DIR" apply --check --reverse "$patch" 2>/dev/null; then
+        echo -e "${CYAN}==> Applying patch: $(basename "$patch")${RESET}"
+        git -C "$QMK_FIRMWARE_DIR" apply "$patch"
+    fi
+done
+
 # New keyboards (not yet in upstream QMK) are not officially supported in userspace.
 # As a workaround, we copy their definitions from keyboards/ into the firmware clone
 # so that make can find them.
