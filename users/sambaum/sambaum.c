@@ -1,6 +1,6 @@
 #include "sambaum.h"
 
-////////////// Tapping Term BEGIN //////////////
+////////////// Tapping Term //////////////
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case LSFT_T(KC_NUBS):
@@ -13,13 +13,10 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
             return 499;
     }
 }
-////////////// Tapping Term END //////////////
 
-
-////////////// Tapping Force Hold BEGIN //////////////
-// With TAPPING_FORCE_HOLD, the second press will be interpreted as a RShift,
-// allowing to use it as a modifier shortly after having used it as a tap.
-// A SINGLE_HOLD will be "- + SHIFT" and not "--"
+////////////// Tapping Force Hold //////////////
+// Enables hold action on quick re-press instead of double-tap.
+// e.g. for RSFT_T(KC_SLSH): SINGLE_HOLD is "- + SHIFT", not "--"
 bool get_tapping_force_hold(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case RSFT_T(KC_SLSH):
@@ -31,10 +28,8 @@ bool get_tapping_force_hold(uint16_t keycode, keyrecord_t *record) {
             return false;
     }
 }
-////////////// Tapping Force Hold END //////////////
 
-
-////////////// Hold On Other Key Press BEGIN //////////////
+////////////// Hold On Other Key Press //////////////
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case LT(_TABFN, KC_TAB):
@@ -47,7 +42,8 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
             return false;
     }
 }
-////////////// Retro Tapping END //////////////
+
+////////////// Retro Tapping //////////////
 bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case LT(_SFN, KC_CAPS):
@@ -56,12 +52,9 @@ bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
             return false;
     }
 }
-////////////// Retro Tapping BEGIN //////////////
 
-
-///////////////////// Macros BEGIN /////////////////////
+///////////////////// Macros /////////////////////
 bool is_LALT_active = false;
-
 
 __attribute__ ((weak))
 bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
@@ -71,29 +64,7 @@ bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   switch (keycode) {
 
-  // Shift+4=$
-  // case MA_4:
-  //   if (record->event.pressed) {
-  //     // when keycode is pressed
-  //     if ((keyboard_report->mods & MOD_BIT (KC_LSFT))) {
-  //       unregister_code(KC_LSFT);
-  //       tap_code(KC_BSLS);
-  //       register_code(KC_LSFT);
-  //     } else if ((keyboard_report->mods & MOD_BIT (KC_RSFT))) {
-  //       unregister_code(KC_RSFT);
-  //       tap_code(KC_BSLS);
-  //       register_code(KC_RSFT);
-  //     }
-  //     else {
-  //       register_code(KC_4);
-  //     }
-  //   } else {
-  //     // when keycode is released
-  //     unregister_code(KC_4);
-  //   }
-  //   break;
-
-  // remove dead key for ^ and ~
+   // remove dead key for ^ and ~
   case MA_EQL:
     if (record->event.pressed) {
       if (get_mods() & MOD_BIT(KC_RALT)) {
@@ -123,19 +94,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       unregister_code(KC_MINS);
     }
     break;
-
-  // case MA_ENT:
-  //   if (record->event.pressed) {
-  //     if ((keyboard_report->mods & MOD_BIT (KC_RALT))) {
-  //       register_code(KC_BSLS);
-  //     } else {
-  //       register_code(KC_ENT);
-  //     }
-  //   } else {
-  //     unregister_code(KC_BSLS);
-  //     unregister_code(KC_ENT);
-  //   }
-  //   break;
 
   // ö
   case MA_SCLN:
@@ -212,24 +170,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     break;
 
-  // case ATEN:
-  //   if (record->event.pressed) {
-  //     // when keycode is pressed
-  //     register_code(KC_SCRL);
-  //     wait_ms(30);
-  //     unregister_code(KC_SCRL);
-  //     register_code(KC_SCRL);
-  //     wait_ms(30);
-  //     unregister_code(KC_SCRL);
-  //     register_code(KC_ENT);
-  //     wait_ms(30);
-  //     unregister_code(KC_ENT);
-  //   } else {
-  //     // when keycode is released
-  //   }
-  //   break;
-
-  // Alt-Tab for RDP
+  // Alt-PageUp for RDP
    case ALTPGUP:
      if (record->event.pressed) {
        is_LALT_active = true;
@@ -242,7 +183,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
      }
      break;
 
-  // Alt-Tab for RDP
+  // Alt-PageDown for RDP
    case ALTPGDN:
      if (record->event.pressed) {
        is_LALT_active = true;
@@ -254,28 +195,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
        unregister_code(KC_PGDN);
      }
      break;
-
-  // LCTL(KC_PGUP) for RDP - Previous tab
-   // case PREVTAB:
-   //   if (record->event.pressed) {
-   //     register_code(KC_LCTL);
-   //     wait_ms(30); //RDP
-   //     tap_code(KC_PGUP);
-   //   } else {
-   //     unregister_code(KC_LCTL);
-   //   }
-   //   break;
-
-  // LCTL(KC_PGDN) for RDP - Next tab
-   // case NEXTTAB:
-   //   if (record->event.pressed) {
-   //     register_code(KC_LCTL);
-   //     wait_ms(30); //RDP
-   //     tap_code(KC_PGDN);
-   //   } else {
-   //     unregister_code(KC_LCTL);
-   //   }
-   //   break;
 
   // Space-FN Alt-Tab
    case ALTTAB:
@@ -317,29 +236,7 @@ void matrix_scan_user(void) {
 
 }
 
-///////////////////// Macros END /////////////////////
 
-
-///////////////////// LED BEGIN /////////////////////
-//void rgb_matrix_indicators_user(void) {
-//led_t led_state = host_keyboard_led_state();
-//  switch (biton32(layer_state)) {
-//  }
-//}
-///////////////////// LED END /////////////////////
-
-
-////////////// SUSPENDED STATE BEGIN //////////////
-//void suspend_power_down_user(void) {
-//    rgb_matrix_set_suspend_state(true);
-//}
-//void suspend_wakeup_init_user(void) {
-//    rgb_matrix_set_suspend_state(false);
-//}
-////////////// SUSPENDED STATE END ////////////////
-
-
+///////////////////// Key override  /////////////////////
 const key_override_t kc_4_key_override = ko_make_basic(MOD_MASK_SHIFT, KC_4, KC_BSLS);
 const key_override_t nubs_key_override = ko_make_basic(MOD_MASK_SHIFT, ALTNUBS, RALT(KC_NUBS));
-
-
