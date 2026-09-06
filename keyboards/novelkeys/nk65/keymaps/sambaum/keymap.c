@@ -29,7 +29,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_FN] = LAYOUT_65_ansi(
-        QK_BOOT,             _______, _______,  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_LSCR,
+        QK_BOOT,             KC_F13,  KC_F14,   KC_F15,  KC_F16,  KC_F17,  KC_F18,  KC_F19,  KC_F20,  KC_F21,  KC_F22,  KC_F23,  KC_F24,  _______, KC_LSCR,
         _______,             _______, RM_NEXT,  RM_HUEU, RM_VALU, RM_SATU, RM_TOGG, _______, RM_SPDU, _______, _______, _______, _______, _______, KC_LNUM,
         _______,             _______, RM_PREV,  RM_HUED, RM_VALD, RM_SATD, _______, _______, RM_SPDD, _______, _______, _______,          _______, KC_PAUS,
         _______,                      _______,  _______, _______, _______, _______, NK_TOGG, _______, _______, _______, _______, _______, _______, TG(_GAMING),
