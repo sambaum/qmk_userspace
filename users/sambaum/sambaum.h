@@ -22,10 +22,31 @@ enum custom_keycodes {
     IIIIIII, // Numpad return
     // NEXTTAB, // LCTL(KC_PGUP) for RDP - Previous tab
     // PREVTAB, // LCTL(KC_PGDN) for RDP - Next tab
+#ifndef SAMBAUM_KEYCHRON // keychron_common.h already defines NEW_SAFE_RANGE
     NEW_SAFE_RANGE  //use "NEW_SAFE_RANGE" for keymap specific codes
+#endif
 };
 
 // Layers
+#ifdef SAMBAUM_KEYCHRON
+// Keychron K2 HE: layers 0-3 are Keychron's slots (the FN key is hard-wired to
+// MO(1) / MO(3) in keychron code). The Mac switch position selects layer 0 -> our
+// layers; the Win position selects layer 2 -> stock Keychron layers.
+#define _BASE 0
+#define _FN 1
+#define _KC_WIN_BASE 2
+#define _KC_WIN_FN 3
+#define _SPACEFN 4
+#define _SFN 4
+#define _TABFN 5
+#define _TFN 5
+#define _QFN 6
+#define _BRACKETS 7
+#define _SPECCHAR 8
+#define _SCR 8
+#define _NUMPAD 9
+#define _NUM 9
+#else
 #define _BASE 0
 #define _SPACEFN 1
 #define _SFN 1
@@ -39,6 +60,7 @@ enum custom_keycodes {
 #define _SCR 8
 #define _NUMPAD 9
 #define _NUM 9
+#endif
 
 // Aliases
 #define EN_U S(C(KC_U)) // Enpass copy user
@@ -84,6 +106,7 @@ enum custom_keycodes {
 #define VDREM C(G(KC_F4))
 
 // RGB
+#ifndef SAMBAUM_KEYCHRON
 #define RM_TOG QK_RGB_MATRIX_TOGGLE
 #define RM_MOD QK_RGB_MATRIX_MODE_NEXT
 #define RM_HUI QK_RGB_MATRIX_HUE_UP
@@ -92,3 +115,4 @@ enum custom_keycodes {
 #define RM_VAD QK_RGB_MATRIX_VALUE_DOWN
 #define RM_SAI QK_RGB_MATRIX_HUE_UP
 #define RM_SAD QK_RGB_MATRIX_HUE_DOWN
+#endif

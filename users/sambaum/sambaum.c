@@ -238,5 +238,20 @@ void matrix_scan_user(void) {
 
 
 ///////////////////// Key override  /////////////////////
-const key_override_t kc_4_key_override = ko_make_basic(MOD_MASK_SHIFT, KC_4, KC_BSLS);
-const key_override_t nubs_key_override = ko_make_basic(MOD_MASK_SHIFT, ALTNUBS, RALT(KC_NUBS));
+#ifdef SAMBAUM_KEYCHRON
+// Keep the stock Keychron Windows layers (gaming) free of our overrides
+#    define KO_LAYERS ((layer_state_t)~((1UL << _KC_WIN_BASE) | (1UL << _KC_WIN_FN)))
+#else
+#    define KO_LAYERS (~0)
+#endif
+const key_override_t kc_4_key_override = ko_make_with_layers(MOD_MASK_SHIFT, KC_4, KC_BSLS, KO_LAYERS);
+const key_override_t nubs_key_override = ko_make_with_layers(MOD_MASK_SHIFT, ALTNUBS, RALT(KC_NUBS), KO_LAYERS);
+
+#ifdef SAMBAUM_KEYCHRON
+// Used by patches/keychron/keyboard_mod_packet_delay.patch: the RDP packet delay
+// only applies in productivity mode (Mac switch position); the Win position (gaming)
+// stays stock Keychron.
+bool keyboard_packet_delay_enabled(void) {
+    return get_highest_layer(default_layer_state) != _KC_WIN_BASE;
+}
+#endif

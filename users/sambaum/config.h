@@ -43,9 +43,11 @@
 // #define TAP_CODE_DELAY 30
 
 
+#ifndef SAMBAUM_KEYCHRON
 // For boards with RGBLIGHT_ENABLE (bm16)
 #define RGBLIGHT_LAYERS
 #define RGBLIGHT_SLEEP
+#endif
 
 /*
  * If you press a dual-role key, press another key, and then release the dual-role key,
@@ -61,6 +63,7 @@
 
 
 
+#ifndef SAMBAUM_KEYCHRON
 // Save some memory
 #undef ENABLE_RGB_MATRIX_ALPHAS_MODS
 #undef ENABLE_RGB_MATRIX_GRADIENT_UP_DOWN
@@ -104,3 +107,4 @@
 #undef ENABLE_RGB_MATRIX_MULTISPLASH
 #undef ENABLE_RGB_MATRIX_SOLID_SPLASH
 #undef ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
+#endif // SAMBAUM_KEYCHRON

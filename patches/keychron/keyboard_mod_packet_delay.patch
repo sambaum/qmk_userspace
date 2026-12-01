@@ -1,0 +1,52 @@
+diff --git a/quantum/action_util.c b/quantum/action_util.c
+index dd26f2d..19305e1 100644
+--- a/quantum/action_util.c
++++ b/quantum/action_util.c
+@@ -22,6 +22,20 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ #include "timer.h"
+ #include "keycode_config.h"
+ #include <string.h>
++#include "wait.h"
++
++#ifndef KEYBOARD_MOD_PACKET_DELAY
++#    define KEYBOARD_MOD_PACKET_DELAY 0
++#endif
++
++#ifndef KEYBOARD_GENERAL_PACKET_DELAY
++#    define KEYBOARD_GENERAL_PACKET_DELAY 0
++#endif
++
++// Keymaps/userspace can override this to switch the delays off at runtime.
++__attribute__((weak)) bool keyboard_packet_delay_enabled(void) {
++    return true;
++}
+ 
+ extern keymap_config_t keymap_config;
+ 
+@@ -329,6 +343,9 @@ void send_nkro_report(void) {
+  * FIXME: needs doc
+  */
+ void send_keyboard_report(void) {
++#if (KEYBOARD_MOD_PACKET_DELAY > 0)
++    static uint8_t last_sent_mods = 0;
++#endif
+ #ifdef NKRO_ENABLE
+ #    ifdef APDAPTIVE_NKRO_ENABLE
+     if (kb_report_changed & KB_RPT_STD) send_6kro_report();
+@@ -345,6 +362,16 @@ void send_keyboard_report(void) {
+ #else
+     send_6kro_report();
+ #endif
++#if (KEYBOARD_MOD_PACKET_DELAY > 0)
++    uint8_t new_mods = get_mods_for_report();
++    if (new_mods != last_sent_mods) {
++        last_sent_mods = new_mods;
++        if (keyboard_packet_delay_enabled()) wait_ms(KEYBOARD_MOD_PACKET_DELAY);
++    }
++#endif
++#if (KEYBOARD_GENERAL_PACKET_DELAY > 0)
++    if (keyboard_packet_delay_enabled()) wait_ms(KEYBOARD_GENERAL_PACKET_DELAY);
++#endif
+ }
+ 
+ /** \brief Get mods
