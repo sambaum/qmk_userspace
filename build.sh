@@ -33,6 +33,55 @@ GREEN="\033[1;32m"
 RED="\033[1;31m"
 RESET="\033[0m"
 
+usage() {
+    echo "Usage: $(basename "$0") -a | <keyboard>..."
+    echo
+    echo "  -a, --all    build every keyboard below"
+    echo "  -h, --help   show this help"
+    echo
+    echo "Keyboards (QMK $QMK_VERSION):"
+    for entry in "${KEYBOARDS[@]}"; do echo "  ${entry%%:*}"; done
+    echo "Keyboards (Keychron fork ${KC_FORK_REF:0:8}):"
+    for entry in "${KEYCHRON_KEYBOARDS[@]}"; do echo "  ${entry%%:*}"; done
+}
+
+# Select what to build: SELECTED_QMK / SELECTED_KC hold full "keyboard:keymap" entries
+SELECTED_QMK=()
+SELECTED_KC=()
+
+if [ $# -eq 0 ]; then
+    usage
+    exit 0
+fi
+
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        -a|--all)
+            SELECTED_QMK=("${KEYBOARDS[@]}")
+            SELECTED_KC=("${KEYCHRON_KEYBOARDS[@]}")
+            ;;
+        *)
+            found=0
+            for entry in "${KEYBOARDS[@]}"; do
+                if [ "${entry%%:*}" = "$arg" ] || [ "$entry" = "$arg" ]; then SELECTED_QMK+=("$entry"); found=1; fi
+            done
+            for entry in "${KEYCHRON_KEYBOARDS[@]}"; do
+                if [ "${entry%%:*}" = "$arg" ] || [ "$entry" = "$arg" ]; then SELECTED_KC+=("$entry"); found=1; fi
+            done
+            if [ $found -eq 0 ]; then
+                echo -e "${RED}Unknown keyboard: $arg${RESET}" >&2
+                echo >&2
+                usage >&2
+                exit 1
+            fi
+            ;;
+    esac
+done
+
 # Clone/pin a firmware tree: sync_tree <dir> <repo> <ref>
 sync_tree() {
     local dir="$1" repo="$2" ref="$3"
@@ -59,8 +108,12 @@ sync_tree() {
     fi
 }
 
-sync_tree "$QMK_FIRMWARE_DIR" "$QMK_REPO" "refs/tags/$QMK_VERSION"
-sync_tree "$KEYCHRON_DIR" "$KEYCHRON_REPO" "$KC_FORK_REF"
+if [ ${#SELECTED_QMK[@]} -gt 0 ]; then
+    sync_tree "$QMK_FIRMWARE_DIR" "$QMK_REPO" "refs/tags/$QMK_VERSION"
+fi
+if [ ${#SELECTED_KC[@]} -gt 0 ]; then
+    sync_tree "$KEYCHRON_DIR" "$KEYCHRON_REPO" "$KC_FORK_REF"
+fi
 
 export QMK_USERSPACE="$SCRIPT_DIR"
 
@@ -78,12 +131,16 @@ apply_patches() {
     done
 }
 
-apply_patches "$QMK_FIRMWARE_DIR" "$SCRIPT_DIR/patches/qmk"
-apply_patches "$KEYCHRON_DIR" "$SCRIPT_DIR/patches/keychron"
+if [ ${#SELECTED_QMK[@]} -gt 0 ]; then
+    apply_patches "$QMK_FIRMWARE_DIR" "$SCRIPT_DIR/patches/qmk"
+fi
+if [ ${#SELECTED_KC[@]} -gt 0 ]; then
+    apply_patches "$KEYCHRON_DIR" "$SCRIPT_DIR/patches/keychron"
+fi
 
 FAILED=()
 
-for kb in "${KEYBOARDS[@]}"; do
+for kb in "${SELECTED_QMK[@]}"; do
     echo -e "${CYAN}==> Building $kb${RESET}"
     if (cd "$QMK_FIRMWARE_DIR" && util/docker_build.sh "$kb"); then
         echo -e "${GREEN}==> OK: $kb${RESET}"
@@ -95,7 +152,7 @@ for kb in "${KEYBOARDS[@]}"; do
     fi
 done
 
-for kb in "${KEYCHRON_KEYBOARDS[@]}"; do
+for kb in "${SELECTED_KC[@]}"; do
     echo -e "${CYAN}==> Building (keychron fork) $kb${RESET}"
     if (cd "$KEYCHRON_DIR" && util/docker_build.sh "$kb"); then
         echo -e "${GREEN}==> OK: $kb${RESET}"
@@ -119,12 +176,16 @@ else
 fi
 
 echo ""
-echo -e "${CYAN}==> Copying firmware to $DEST/$QMK_VERSION${RESET}"
-mkdir -p "$DEST/$QMK_VERSION"
-cp -- "$QMK_FIRMWARE_DIR"/*.bin "$QMK_FIRMWARE_DIR"/*.hex "$DEST/$QMK_VERSION/" 2>/dev/null || true
+if [ ${#SELECTED_QMK[@]} -gt 0 ]; then
+    echo -e "${CYAN}==> Copying firmware to $DEST/$QMK_VERSION${RESET}"
+    mkdir -p "$DEST/$QMK_VERSION"
+    cp -- "$QMK_FIRMWARE_DIR"/*.bin "$QMK_FIRMWARE_DIR"/*.hex "$DEST/$QMK_VERSION/" 2>/dev/null || true
+fi
 
-KC_DEST="$DEST/keychron-${KC_FORK_REF:0:8}"
-echo -e "${CYAN}==> Copying keychron firmware to $KC_DEST${RESET}"
-mkdir -p "$KC_DEST"
-cp -- "$KEYCHRON_DIR"/*.bin "$KEYCHRON_DIR"/*.hex "$KC_DEST/" 2>/dev/null || true
+if [ ${#SELECTED_KC[@]} -gt 0 ]; then
+    KC_DEST="$DEST/keychron-${KC_FORK_REF:0:8}"
+    echo -e "${CYAN}==> Copying keychron firmware to $KC_DEST${RESET}"
+    mkdir -p "$KC_DEST"
+    cp -- "$KEYCHRON_DIR"/*.bin "$KEYCHRON_DIR"/*.hex "$KC_DEST/" 2>/dev/null || true
+fi
 echo -e "${GREEN}==> Done.${RESET}"

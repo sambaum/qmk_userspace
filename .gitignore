@@ -10,7 +10,7 @@
 *.bin
 *.uf2
 
-# QMK firmware clone (managed by build_all.sh)
+# QMK firmware clone (managed by build.sh)
 qmk_firmware/
 
 # clangd
