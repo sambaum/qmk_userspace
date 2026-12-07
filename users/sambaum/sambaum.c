@@ -1,4 +1,7 @@
 #include "sambaum.h"
+#ifdef SAMBAUM_KEYCHRON
+#    include "backlit_indicator.h"
+#endif
 
 ////////////// Tapping Term //////////////
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
@@ -216,6 +219,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
        // when keycode is released
      }
      break;
+
+#ifdef SAMBAUM_KEYCHRON
+   // "Is the keyboard on? Which mode?": Right Ctrl on a base layer gives one short blink in the
+   // mode colour (cyan = productivity / Mac switch position, red = gaming / Win).
+   // The Space-FN layer's KC_RCTL is excluded by the layer check.
+   case KC_RCTL:
+     if (record->event.pressed) {
+       uint8_t layer = get_highest_layer(layer_state);
+       if (layer == _BASE || layer == _KC_WIN_BASE) {
+         bool win = get_highest_layer(default_layer_state) == _KC_WIN_BASE;
+         RGB color = win ? (RGB){.r = 255, .g = 0, .b = 0} : (RGB){.r = 0, .g = 255, .b = 255};
+         backlight_indicator_start(100, 100, 1, color);
+       }
+     }
+     return true;
+#endif
 
    default:
      return true;

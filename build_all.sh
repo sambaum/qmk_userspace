@@ -23,6 +23,7 @@ KC_FORK_REF="57e682caa0a821e6de1b589e6f983f266151ab02"
 KEYCHRON_DIR="$SCRIPT_DIR/qmk_firmware_keychron"
 KEYCHRON_KEYBOARDS=(
     "keychron/k2_he/iso:sambaum"
+    "keychron/k3_version_3/iso/rgb:sambaum"
 )
 
 DEST="/mnt/NetworkDrives/other/Software/Keyboard/binaries"

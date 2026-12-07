@@ -1,0 +1,38 @@
+diff --git a/keyboards/keychron/k3_version_3/iso/keyboard.json b/keyboards/keychron/k3_version_3/iso/keyboard.json
+deleted file mode 100644
+index c29a567..0000000
+--- a/keyboards/keychron/k3_version_3/iso/keyboard.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-    "matrix_pins": {
+-        "cols": ["C6", "C7", "A13", "A14", "A15", "C10", "C11", "C13", "C14", "C15", "C0", "C1", "C2", "C3", "A0", "A1"],
+-        "rows": ["C12", "D2", "B3", "B4", "B5", "B6"]
+-    }
+-}
+diff --git a/keyboards/keychron/k3_version_3/iso/rgb/keyboard.json b/keyboards/keychron/k3_version_3/iso/rgb/keyboard.json
+index 84283cc..68a69af 100644
+--- a/keyboards/keychron/k3_version_3/iso/rgb/keyboard.json
++++ b/keyboards/keychron/k3_version_3/iso/rgb/keyboard.json
+@@ -1,4 +1,8 @@
+ {
++    "matrix_pins": {
++        "cols": ["C6", "C7", "A13", "A14", "A15", "C10", "C11", "C13", "C14", "C15", "C0", "C1", "C2", "C3", "A0", "A1"],
++        "rows": ["C12", "D2", "B3", "B4", "B5", "B6"]
++    },
+     "usb": {
+         "pid": "0x0D31",
+         "device_version": "1.1.1"
+diff --git a/keyboards/keychron/k3_version_3/iso/white/keyboard.json b/keyboards/keychron/k3_version_3/iso/white/keyboard.json
+index 886b86b..abff431 100644
+--- a/keyboards/keychron/k3_version_3/iso/white/keyboard.json
++++ b/keyboards/keychron/k3_version_3/iso/white/keyboard.json
+@@ -1,4 +1,8 @@
+ {
++    "matrix_pins": {
++        "cols": ["C6", "C7", "A13", "A14", "A15", "C10", "C11", "C13", "C14", "C15", "C0", "C1", "C2", "C3", "A0", "A1"],
++        "rows": ["C12", "D2", "B3", "B4", "B5", "B6"]
++    },
+     "usb": {
+         "pid": "0x0D34",
+         "device_version": "1.0.0"
